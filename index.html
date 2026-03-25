@@ -116,6 +116,35 @@
             left: 0;
             font-size: 1.2rem;
         }
+        .checklist li.done::before { content: "☑"; color: var(--green); }
+        td[contenteditable] {
+            cursor: text;
+            min-width: 150px;
+            border: 1px dashed transparent;
+            border-radius: 4px;
+            transition: border-color 0.2s;
+        }
+        td[contenteditable]:hover { border-color: var(--border); }
+        td[contenteditable]:focus {
+            border-color: var(--accent);
+            outline: none;
+            background: rgba(56, 189, 248, 0.05);
+        }
+        .save-indicator {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--green);
+            color: var(--bg);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .save-indicator.show { opacity: 1; }
         footer {
             margin-top: 3rem;
             text-align: center;
@@ -157,7 +186,7 @@
                         <td class="partial">YouTube seul</td>
                         <td class="no">Google Translate</td>
                         <td><span class="badge badge-free">Gratuit</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="youtube-dual-subtitles"></td>
                     </tr>
                     <tr>
                         <td><strong>Substital</strong></td>
@@ -166,7 +195,7 @@
                         <td class="no">Upload manuel</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-freemium">Freemium</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="substital"></td>
                     </tr>
                     <tr>
                         <td><strong>Language Reactor</strong></td>
@@ -175,7 +204,7 @@
                         <td class="partial">YT/Netflix</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-freemium">Freemium</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="language-reactor"></td>
                     </tr>
                     <tr>
                         <td><strong>Toucan</strong></td>
@@ -184,7 +213,7 @@
                         <td class="partial">Pages web</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-free">Gratuit</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="toucan"></td>
                     </tr>
                     <tr>
                         <td><strong>eJOY English</strong></td>
@@ -193,7 +222,7 @@
                         <td class="partial">YT/Netflix</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-freemium">Freemium</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="ejoy-english"></td>
                     </tr>
                     <tr>
                         <td><strong>Two Captions</strong></td>
@@ -202,7 +231,7 @@
                         <td class="partial">YouTube seul</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-free">Gratuit</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="two-captions"></td>
                     </tr>
                     <tr>
                         <td><strong>Mate Translate</strong></td>
@@ -211,7 +240,7 @@
                         <td class="partial">Pages web</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-freemium">Freemium</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="mate-translate"></td>
                     </tr>
                 </tbody>
             </table>
@@ -239,7 +268,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-paid">Payant</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="happyscribe"></td>
                     </tr>
                     <tr>
                         <td><strong>Kapwing</strong></td>
@@ -248,7 +277,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-freemium">Freemium</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="kapwing"></td>
                     </tr>
                     <tr>
                         <td><strong>Veed.io</strong></td>
@@ -257,7 +286,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-freemium">Freemium</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="veed"></td>
                     </tr>
                     <tr>
                         <td><strong>Maestra.ai</strong></td>
@@ -266,7 +295,7 @@
                         <td class="partial">Certaines URLs</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-paid">Payant</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="maestra"></td>
                     </tr>
                     <tr>
                         <td><strong>Subly</strong></td>
@@ -275,7 +304,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-paid">Payant</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="subly"></td>
                     </tr>
                     <tr>
                         <td><strong>Nova AI</strong></td>
@@ -284,7 +313,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-freemium">Freemium</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="nova-ai"></td>
                     </tr>
                     <tr>
                         <td><strong>Checksub.com</strong></td>
@@ -293,7 +322,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-paid">Payant</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="checksub"></td>
                     </tr>
                     <tr>
                         <td><strong>Sonix.ai</strong></td>
@@ -302,7 +331,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-paid">Payant</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="sonix"></td>
                     </tr>
                     <tr>
                         <td><strong>Riverside.fm</strong></td>
@@ -311,7 +340,7 @@
                         <td class="no">Upload</td>
                         <td class="no">Non</td>
                         <td><span class="badge badge-paid">Payant</span></td>
-                        <td></td>
+                        <td contenteditable="true" data-note="riverside"></td>
                     </tr>
                 </tbody>
             </table>
@@ -414,5 +443,51 @@
             SubTranslate — Analyse concurrentielle | Source: competitors.md
         </footer>
     </div>
+
+    <div class="save-indicator" id="saveIndicator">Sauvegarde auto</div>
+
+    <script>
+        const STORAGE_KEY = 'subtranslate-notes';
+
+        function loadNotes() {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            document.querySelectorAll('td[data-note]').forEach(td => {
+                const key = td.dataset.note;
+                if (saved[key]) td.textContent = saved[key];
+            });
+            document.querySelectorAll('.checklist li').forEach((li, i) => {
+                if (saved['check-' + i]) li.classList.add('done');
+            });
+        }
+
+        function saveNotes() {
+            const data = {};
+            document.querySelectorAll('td[data-note]').forEach(td => {
+                const val = td.textContent.trim();
+                if (val) data[td.dataset.note] = val;
+            });
+            document.querySelectorAll('.checklist li').forEach((li, i) => {
+                if (li.classList.contains('done')) data['check-' + i] = true;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 1200);
+        }
+
+        document.querySelectorAll('td[data-note]').forEach(td => {
+            td.addEventListener('input', saveNotes);
+        });
+
+        document.querySelectorAll('.checklist li').forEach(li => {
+            li.style.cursor = 'pointer';
+            li.addEventListener('click', () => {
+                li.classList.toggle('done');
+                saveNotes();
+            });
+        });
+
+        loadNotes();
+    </script>
 </body>
 </html>
