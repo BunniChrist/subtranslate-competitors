@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubTranslate — Analyse Concurrentielle</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --green: #4ade80;
+            --red: #f87171;
+            --yellow: #fbbf24;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent), #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: var(--muted); margin-bottom: 2rem; font-size: 1.1rem; }
+        h2 {
+            font-size: 1.3rem;
+            color: var(--accent);
+            margin: 2.5rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            background: var(--card);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--accent);
+            position: sticky;
+            top: 0;
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.65rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:hover td { background: rgba(56, 189, 248, 0.05); }
+        .yes { color: var(--green); font-weight: 600; }
+        .no { color: var(--red); }
+        .partial { color: var(--yellow); }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-free { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+        .badge-paid { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+        .badge-freemium { background: rgba(251, 191, 36, 0.15); color: var(--yellow); }
+        .findings {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+        }
+        .findings h2 { border: none; margin-top: 0; }
+        .findings ul { list-style: none; padding: 0; }
+        .findings li {
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        .findings li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+        .gap-alert {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(167, 139, 250, 0.1));
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        .gap-alert strong { color: var(--accent); }
+        .checklist { list-style: none; padding: 0; }
+        .checklist li {
+            padding: 0.5rem 0 0.5rem 2rem;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+        }
+        .checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        @media (max-width: 768px) {
+            body { padding: 1rem 0.5rem; }
+            h1 { font-size: 1.5rem; }
+            table { font-size: 0.8rem; }
+            td, th { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SubTranslate — Analyse Concurrentielle</h1>
+        <p class="subtitle">Cartographie des outils de traduction de sous-titres video</p>
+
+        <h2>Extensions Navigateur (Chrome/Firefox)</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Outil</th>
+                        <th>Description</th>
+                        <th>Fallback Whisper</th>
+                        <th>Accepte URL</th>
+                        <th>Traduction LLM</th>
+                        <th>Prix</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>YouTube Dual Subtitles</strong></td>
+                        <td>Double sous-titres sur YouTube</td>
+                        <td class="no">Non</td>
+                        <td class="partial">YouTube seul</td>
+                        <td class="no">Google Translate</td>
+                        <td><span class="badge badge-free">Gratuit</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Substital</strong></td>
+                        <td>Ajoute des .srt externes sur video web</td>
+                        <td class="no">Non</td>
+                        <td class="no">Upload manuel</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Language Reactor</strong></td>
+                        <td>Double subs + dictionnaire (YT/Netflix)</td>
+                        <td class="no">Non</td>
+                        <td class="partial">YT/Netflix</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Toucan</strong></td>
+                        <td>Remplace certains mots par traduction</td>
+                        <td class="no">Non</td>
+                        <td class="partial">Pages web</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-free">Gratuit</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>eJOY English</strong></td>
+                        <td>Double subs + traduction au survol</td>
+                        <td class="no">Non</td>
+                        <td class="partial">YT/Netflix</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Two Captions</strong></td>
+                        <td>Double sous-titres YouTube</td>
+                        <td class="no">Non</td>
+                        <td class="partial">YouTube seul</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-free">Gratuit</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mate Translate</strong></td>
+                        <td>Traduction au survol de tout texte web</td>
+                        <td class="no">Non</td>
+                        <td class="partial">Pages web</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Web Apps / SaaS</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Outil</th>
+                        <th>Description</th>
+                        <th>Fallback Whisper</th>
+                        <th>Accepte URL</th>
+                        <th>Traduction LLM</th>
+                        <th>Prix</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>HappyScribe</strong></td>
+                        <td>Transcription + traduction de fichiers</td>
+                        <td class="yes">Oui (ASR)</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-paid">Payant</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kapwing</strong></td>
+                        <td>Editeur video + sous-titrage auto</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Veed.io</strong></td>
+                        <td>Sous-titrage auto + traduction</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Maestra.ai</strong></td>
+                        <td>Transcription multilingue + traduction</td>
+                        <td class="yes">Oui</td>
+                        <td class="partial">Certaines URLs</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-paid">Payant</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Subly</strong></td>
+                        <td>Traduction automatique de sous-titres</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-paid">Payant</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nova AI</strong></td>
+                        <td>Sous-titrage + traduction</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Checksub.com</strong></td>
+                        <td>Traduction de sous-titres assistee IA</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-paid">Payant</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sonix.ai</strong></td>
+                        <td>Transcription + traduction auto</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-paid">Payant</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Riverside.fm</strong></td>
+                        <td>Transcription + traduction integree</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-paid">Payant</span></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Apps Mobiles</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Outil</th>
+                        <th>Description</th>
+                        <th>Fallback Whisper</th>
+                        <th>Accepte URL</th>
+                        <th>Traduction LLM</th>
+                        <th>Prix</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Lingopie</strong></td>
+                        <td>Streaming avec double sous-titres</td>
+                        <td class="no">Non</td>
+                        <td class="no">Contenu propre</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-paid">Payant</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>MixCaptions</strong></td>
+                        <td>Sous-titres traduits sur tes videos</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Upload</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-freemium">Freemium</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Outils CLI / Developpeur</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Outil</th>
+                        <th>Description</th>
+                        <th>Fallback Whisper</th>
+                        <th>Accepte URL</th>
+                        <th>Traduction LLM</th>
+                        <th>Prix</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Whisper (OpenAI)</strong></td>
+                        <td>Transcription audio locale</td>
+                        <td class="yes">EST Whisper</td>
+                        <td class="no">Fichier local</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-free">Gratuit/OSS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>yt-dlp</strong></td>
+                        <td>Extraction sous-titres YouTube</td>
+                        <td class="no">Non</td>
+                        <td class="yes">Oui</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-free">Gratuit/OSS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Buzz</strong></td>
+                        <td>Interface graphique pour Whisper</td>
+                        <td class="yes">EST Whisper</td>
+                        <td class="no">Fichier local</td>
+                        <td class="no">Non</td>
+                        <td><span class="badge badge-free">Gratuit/OSS</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="gap-alert">
+            <strong>Aucun outil existant ne combine les 4 criteres cles :</strong><br>
+            URL simple + Fallback transcription + Traduction LLM naturelle + Gratuit/Freemium
+        </div>
+
+        <div class="findings">
+            <h2>Checklist de Test</h2>
+            <p style="color: var(--muted); margin-bottom: 1rem;">Pour chaque concurrent, verifie ces points :</p>
+            <ul class="checklist">
+                <li>Fonctionne-t-il SANS sous-titres d'origine ?</li>
+                <li>Peut-on coller une simple URL ?</li>
+                <li>La traduction est-elle naturelle ou mot-a-mot ?</li>
+                <li>Quel est le modele de prix ?</li>
+                <li>Vitesse : combien de temps entre l'URL et les sous-titres traduits ?</li>
+            </ul>
+        </div>
+
+        <footer>
+            SubTranslate — Analyse concurrentielle | Source: competitors.md
+        </footer>
+    </div>
+</body>
+</html>
